@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API Tester</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo-container">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                        d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                </svg>
+                <h1>AI API Tester</h1>
+            </div>
+            <div class="controls">
+                <button id="theme-toggle" class="icon-btn theme-toggle" title="Toggle Light/Dark Mode">
+                    <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4" />
+                        <path
+                            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                    <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                    </svg>
+                </button>
+                <div id="status-indicator"></div>
+                <button id="expand-btn" class="icon-btn" title="Open in full screen">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn" data-tab="tester">API Tester</button>
+            <button class="tab-btn active" data-tab="ai">AI Playground</button>
+            <button class="tab-btn" data-tab="history">History</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+        </div>
+
+        <!-- Tab: API Tester -->
+        <div id="tester" class="tab-content">
+            <div class="request-panel">
+                <div class="input-group">
+                    <select id="request-method">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                    </select>
+                    <input type="text" id="request-url" placeholder="https://api.example.com/data">
+                    <button id="send-btn" class="send-btn">Send</button>
+                </div>
+
+                <div class="section-title">Headers</div>
+                <textarea id="request-headers" placeholder='{ "Content-Type": "application/json" }' rows="3"></textarea>
+
+                <div class="section-title">Body & Prompt</div>
+                <textarea id="request-body" placeholder='{ "key": "value" }' rows="5"></textarea>
+
+                <div id="ai-params" class="ai-params-container">
+                    <div class="section-title">AI Parameters</div>
+                    <div class="ai-params-grid">
+                        <div class="settings-group">
+                            <label>Temperature</label>
+                            <input type="number" id="ai-temp" step="0.1" value="0.7">
+                        </div>
+                        <div class="settings-group">
+                            <label>Max Tokens</label>
+                            <input type="number" id="ai-tokens" value="256">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-meta">
+                    <span id="token-counter">Est. Tokens: 0</span>
+                    <button id="toggle-ai-params" class="ai-params-link">AI Params</button>
+                </div>
+
+                <div class="response-panel">
+                    <div class="response-header">
+                        <div class="section-title">Response</div>
+                        <div class="status-badge" id="response-meta">
+                            Status: <span id="status-code" class="status-code">---</span> |
+                            Time: <span id="response-time">0</span>ms
+                        </div>
+                    </div>
+                    <div class="response-container">
+                        <pre id="response-viewer">Send a request to see the response...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: AI Playground -->
+        <div id="ai" class="tab-content active">
+            <div class="section-title">AI API Playground</div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="ai">AI/ML</button>
+                <button class="filter-btn" data-filter="fun">Entertainment</button>
+                <button class="filter-btn" data-filter="utility">Utility</button>
+                <button class="filter-btn" data-filter="knowledge">Science & Knowledge</button>
+                <button class="filter-btn" data-filter="music">Music</button>
+                <button class="filter-btn" data-filter="art">Art & Creative</button>
+                <button class="filter-btn" data-filter="social">Social</button>
+                <button class="filter-btn" data-filter="transport">Transport</button>
+                <button class="filter-btn" data-filter="data">Data</button>
+                <button class="filter-btn" data-filter="news">News & Media</button>
+                <button class="filter-btn" data-filter="travel">Travel & Location</button>
+                <button class="filter-btn" data-filter="health">Health & Fitness</button>
+                <button class="filter-btn" data-filter="sports">Sports</button>
+                <button class="filter-btn" data-filter="security">Security & System</button>
+                <button class="filter-btn" data-filter="finance">Finance</button>
+                <button class="filter-btn" data-filter="tech">Technical</button>
+            </div>
+
+            <div id="ai-list">
+                <div class="ai-card" data-api="gemini" data-type="ai" data-free="false">
+                    <h3>Google Gemini</h3>
+                    <p>Google's latest LLM. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="openai" data-type="ai" data-free="false">
+                    <h3>OpenAI GPT-4o</h3>
+                    <p>Powerful chat completions. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="hugging-face" data-type="ai" data-free="false">
+                    <h3>Hugging Face</h3>
+                    <p>Summarize text with facebook/bart-large-cnn. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="groq" data-type="ai" data-free="false">
+                    <h3>Groq Cloud</h3>
+                    <p>Ultra-fast Llama 3/Mixtral hosting. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="deepseek" data-type="ai" data-free="false">
+                    <h3>DeepSeek API</h3>
+                    <p>High-performance coding and chat models. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="anthropic" data-type="ai" data-free="false">
+                    <h3>Anthropic Claude</h3>
+                    <p>Premier reasoning and chat models. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="openrouter" data-type="ai" data-free="false">
+                    <h3>OpenRouter</h3>
+                    <p>Unified interface for 100+ LLMs. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="together" data-type="ai" data-free="false">
+                    <h3>Together AI</h3>
+                    <p>Open-source model hosting & training. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="cohere" data-type="ai" data-free="false">
+                    <h3>Cohere</h3>
+                    <p>Enterprise-grade NLP and LLMs. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="ollama" data-type="ai" data-free="true">
+                    <h3>Ollama (Local)</h3>
+                    <p>Test your locally running LLMs (localhost:11434).</p>
+                </div>
+                <div class="ai-card" data-api="lmstudio" data-type="ai" data-free="true">
+                    <h3>LM Studio (Local)</h3>
+                    <p>OpenAI-compatible server (localhost:1234).</p>
+                </div>
+                <div class="ai-card" data-api="jan" data-type="ai" data-free="true">
+                    <h3>Jan.ai (Local)</h3>
+                    <p>Private LLM server (localhost:1337).</p>
+                </div>
+                <div class="ai-card" data-api="elevenlabs" data-type="ai" data-free="false">
+                    <h3>ElevenLabs TTS</h3>
+                    <p>High-fidelity text-to-speech synthesis. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="stability" data-type="ai" data-free="false">
+                    <h3>Stability AI</h3>
+                    <p>Professional image generation (SDXL). (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="replicate" data-type="ai" data-free="false">
+                    <h3>Replicate</h3>
+                    <p>Run open-source models with professional API. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="palm" data-type="ai" data-free="false">
+                    <h3>Google PaLM</h3>
+                    <p>Legacy Google AI model infrastructure. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="hf-inference" data-type="ai" data-free="false">
+                    <h3>Hugging Face Inference</h3>
+                    <p>Direct model inference for 100k+ models. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="coqui" data-type="ai" data-free="true">
+                    <h3>Coqui TTS</h3>
+                    <p>Open-source voice synthesis.</p>
+                </div>
+                <div class="ai-card" data-api="bark" data-type="ai" data-free="true">
+                    <h3>Bark AI</h3>
+                    <p>Advanced text-to-audio generation.</p>
+                </div>
+                <div class="ai-card" data-api="rvc" data-type="ai" data-free="true">
+                    <h3>RVC AI</h3>
+                    <p>Real-time voice conversion.</p>
+                </div>
+                <!-- Entertainment -->
+                <div class="ai-card" data-api="joke" data-type="fun" data-free="true">
+                    <h3>Dad Jokes</h3>
+                    <p>Random dad jokes (Truly Free).</p>
+                </div>
+                <div class="ai-card" data-api="poke" data-type="fun" data-free="true">
+                    <h3>PokeAPI</h3>
+                    <p>Complete Pokémon encyclopedia.</p>
+                </div>
+                <div class="ai-card" data-api="ghibli" data-type="fun" data-free="true">
+                    <h3>Studio Ghibli</h3>
+                    <p>Movie collection metadata.</p>
+                </div>
+                <div class="ai-card" data-api="omdb" data-type="fun" data-free="false">
+                    <h3>OMDb Movies</h3>
+                    <p>Detailed movie and series metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="openligadb" data-type="fun" data-free="true">
+                    <h3>OpenLigaDB</h3>
+                    <p>Football scores and standings.</p>
+                </div>
+                <div class="ai-card" data-api="mtg" data-type="fun" data-free="true">
+                    <h3>Magic: The Gathering</h3>
+                    <p>TCG card and set data.</p>
+                </div>
+                <div class="ai-card" data-api="dog-image" data-type="fun" data-free="true">
+                    <h3>Dog Image</h3>
+                    <p>Random cute dog photos.</p>
+                </div>
+                <div class="ai-card" data-api="dnd" data-type="fun" data-free="true">
+                    <h3>D&D 5e</h3>
+                    <p>Monsters, spells, and equipment data.</p>
+                </div>
+                <div class="ai-card" data-api="cocktail" data-type="fun" data-free="true">
+                    <h3>TheCocktailDB</h3>
+                    <p>Drink recipes and instructions.</p>
+                </div>
+                <div class="ai-card" data-api="meal" data-type="fun" data-free="true">
+                    <h3>TheMealDB</h3>
+                    <p>Global food and meal recipes.</p>
+                </div>
+                <div class="ai-card" data-api="chuck-norris" data-type="fun" data-free="true">
+                    <h3>Chuck Norris</h3>
+                    <p>Random Chuck Norris internet facts.</p>
+                </div>
+                <div class="ai-card" data-api="bored" data-type="fun" data-free="true">
+                    <h3>Bored API</h3>
+                    <p>Activity suggestions for when you're bored.</p>
+                </div>
+                <div class="ai-card" data-api="xkcd" data-type="fun" data-free="true">
+                    <h3>XKCD Comics</h3>
+                    <p>Fetch the latest or random XKCD comics.</p>
+                </div>
+                <div class="ai-card" data-api="hello-world" data-type="fun" data-free="true">
+                    <h3>Hello World</h3>
+                    <p>Simple multi-language hello world API.</p>
+                </div>
+                <div class="ai-card" data-api="evil-insult" data-type="fun" data-free="true">
+                    <h3>Evil Insult</h3>
+                    <p>Generate clever insults for fun.</p>
+                </div>
+                <div class="ai-card" data-api="forismatic" data-type="fun" data-free="true">
+                    <h3>Forismatic</h3>
+                    <p>Random inspirational quotes (English).</p>
+                </div>
+                <div class="ai-card" data-api="advice-slip" data-type="fun" data-free="true">
+                    <h3>Advice Slip</h3>
+                    <p>Random pieces of advice.</p>
+                </div>
+                <div class="ai-card" data-api="geek-jokes" data-type="fun" data-free="true">
+                    <h3>Geek Jokes</h3>
+                    <p>Jokes for programmers and geeks.</p>
+                </div>
+                <div class="ai-card" data-api="quotable" data-type="fun" data-free="true">
+                    <h3>Quotable</h3>
+                    <p>Random famous quotes from various authors.</p>
+                </div>
+                <div class="ai-card" data-api="tvmaze" data-type="fun" data-free="true">
+                    <h3>TVMaze</h3>
+                    <p>TV show and schedule database.</p>
+                </div>
+                <div class="ai-card" data-api="chess" data-type="fun" data-free="false">
+                    <h3>Chess.com</h3>
+                    <p>Players, games, and puzzles. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="bgg" data-type="fun" data-free="true">
+                    <h3>BoardGameGeek</h3>
+                    <p>Largest board game database.</p>
+                </div>
+                <div class="ai-card" data-api="rawg" data-type="fun" data-free="false">
+                    <h3>RAWG.io</h3>
+                    <p>500,000+ games database. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="steam" data-type="fun" data-free="false">
+                    <h3>Steam Web API</h3>
+                    <p>Gaming stats and player data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="twitch" data-type="fun" data-free="false">
+                    <h3>Twitch API</h3>
+                    <p>Live stream and clip metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="tmdb" data-type="fun" data-free="false">
+                    <h3>TMDb</h3>
+                    <p>Comprehensive movie and TV data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="anilist" data-type="fun" data-free="true">
+                    <h3>AniList</h3>
+                    <p>Largest anime and manga database.</p>
+                </div>
+                <div class="ai-card" data-api="gutendex" data-type="fun" data-free="true">
+                    <h3>Gutendex</h3>
+                    <p>Free Project Gutenberg ebooks.</p>
+                </div>
+                <div class="ai-card" data-api="fortnite" data-type="fun" data-free="false">
+                    <h3>Fortnite API</h3>
+                    <p>Player stats and shop rotation. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="valorant" data-type="fun" data-free="false">
+                    <h3>Valorant API</h3>
+                    <p>Match history and player ranks. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="minecraft" data-type="fun" data-free="true">
+                    <h3>Minecraft API</h3>
+                    <p>Server status and skin data.</p>
+                </div>
+                <div class="ai-card" data-api="league" data-type="fun" data-free="false">
+                    <h3>League of Legends</h3>
+                    <p>Riot Games match and summoner data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="overwatch" data-type="fun" data-free="true">
+                    <h3>Overwatch 2</h3>
+                    <p>Player stats via Overfast API.</p>
+                </div>
+                <!-- Utility -->
+                <div class="ai-card" data-api="weather" data-type="weather" data-free="true">
+                    <h3>Open-Meteo</h3>
+                    <p>Free weather forecast and history.</p>
+                </div>
+                <div class="ai-card" data-api="weatherbit" data-type="weather" data-free="false">
+                    <h3>Weatherbit</h3>
+                    <p>Current weather and forecast data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="ip-lookup" data-type="utility" data-free="true">
+                    <h3>IP Lookup</h3>
+                    <p>Metadata for your public IP.</p>
+                </div>
+                <div class="ai-card" data-api="world-time" data-type="utility" data-free="true">
+                    <h3>World Time API</h3>
+                    <p>Current time and timezone data.</p>
+                </div>
+                <div class="ai-card" data-api="libre-translate" data-type="utility" data-free="true">
+                    <h3>LibreTranslate</h3>
+                    <p>Open-source machine translation.</p>
+                </div>
+                <!-- Music -->
+                <div class="ai-card" data-api="spotify" data-type="music" data-free="false">
+                    <h3>Spotify</h3>
+                    <p>Music catalog and playlists. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="genius" data-type="music" data-free="false">
+                    <h3>Genius</h3>
+                    <p>Song lyrics and annotations. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="lastfm" data-type="music" data-free="false">
+                    <h3>Last.fm</h3>
+                    <p>Music scrobbling and trends. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="discogs" data-type="music" data-free="false">
+                    <h3>Discogs</h3>
+                    <p>Music release and marketplace metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="audiodb" data-type="music" data-free="true">
+                    <h3>AudioDB</h3>
+                    <p>Detailed music artist and album data.</p>
+                </div>
+                <div class="ai-card" data-api="soundcloud" data-type="music" data-free="false">
+                    <h3>SoundCloud</h3>
+                    <p>Music discovery and social audio. (Key Required).</p>
+                </div>
+                <!-- Art & Creative -->
+                <div class="ai-card" data-api="artsy" data-type="art" data-free="false">
+                    <h3>Artsy</h3>
+                    <p>The world's largest art marketplace. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="harvard-art" data-type="art" data-free="false">
+                    <h3>Harvard Art</h3>
+                    <p>Museum collection and metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="rijksmuseum" data-type="art" data-free="false">
+                    <h3>Rijksmuseum</h3>
+                    <p>Masterpieces from the Dutch national museum. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="dribbble" data-type="art" data-free="false">
+                    <h3>Dribbble</h3>
+                    <p>Design portfolio and creative showcase. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="deviantart" data-type="art" data-free="false">
+                    <h3>DeviantArt</h3>
+                    <p>Global art community data. (Key Required).</p>
+                </div>
+                <!-- Social -->
+                <div class="ai-card" data-api="reddit" data-type="social" data-free="false">
+                    <h3>Reddit</h3>
+                    <p>Subreddits, threads, and user data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="discord" data-type="social" data-free="false">
+                    <h3>Discord</h3>
+                    <p>Webhooks and bot integration testing. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="telegram" data-type="social" data-free="false">
+                    <h3>Telegram</h3>
+                    <p>Bot API for chat automation. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="mastodon" data-type="social" data-free="false">
+                    <h3>Mastodon</h3>
+                    <p>Decentralized social networking. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="bluesky" data-type="social" data-free="false">
+                    <h3>Bluesky</h3>
+                    <p>The AT Protocol social explore. (Key Required).</p>
+                </div>
+                <!-- News & Media -->
+                <div class="ai-card" data-api="newsapi" data-type="news" data-free="false">
+                    <h3>NewsAPI</h3>
+                    <p>Search 80,000+ news sources. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="gnews" data-type="news" data-free="false">
+                    <h3>GNews</h3>
+                    <p>Breaking news and search API. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="mediastack" data-type="news" data-free="false">
+                    <h3>MediaStack</h3>
+                    <p>Real-time global news data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="currents" data-type="news" data-free="false">
+                    <h3>Currents</h3>
+                    <p>Latest global news and trends. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="bing-news" data-type="news" data-free="false">
+                    <h3>Bing News</h3>
+                    <p>Search for news across the web. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="newsdata" data-type="news" data-free="false">
+                    <h3>NewsData.io</h3>
+                    <p>Global news from thousands of sources. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="youtube" data-type="news" data-free="false">
+                    <h3>YouTube Data</h3>
+                    <p>Video search and channel metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="vimeo" data-type="news" data-free="false">
+                    <h3>Vimeo API</h3>
+                    <p>High-quality video content data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="unsplash" data-type="media" data-free="false">
+                    <h3>Unsplash</h3>
+                    <p>High-quality stock photos and wallpapers. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="comic-vine" data-type="media" data-free="false">
+                    <h3>Comic Vine</h3>
+                    <p>Comprehensive comic book database and news. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="superhero" data-type="media" data-free="false">
+                    <h3>Superhero API</h3>
+                    <p>Detailed stats for superheroes and villains. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="pixabay" data-type="news" data-free="false">
+                    <h3>Pixabay</h3>
+                    <p>Curated royalty-free media collection. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="unsplash" data-type="news" data-free="false">
+                    <h3>Unsplash</h3>
+                    <p>Professional photography and source data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="shazam" data-type="news" data-free="false">
+                    <h3>Shazam</h3>
+                    <p>Music recognition and charts. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="deezer" data-type="news" data-free="false">
+                    <h3>Deezer</h3>
+                    <p>Global music catalog and metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="audd" data-type="news" data-free="false">
+                    <h3>Audd.io</h3>
+                    <p>Instant music recognition API. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="musixmatch" data-type="news" data-free="false">
+                    <h3>Musixmatch</h3>
+                    <p>Display and search song lyrics. (Key Required).</p>
+                </div>
+                <!-- Transport -->
+                <div class="ai-card" data-api="flightaware" data-type="transport" data-free="false">
+                    <h3>FlightAware</h3>
+                    <p>Real-time flight tracking data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="marinetraffic" data-type="transport" data-free="false">
+                    <h3>MarineTraffic</h3>
+                    <p>Live ship tracking and AIS data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="tfl" data-type="transport" data-free="true">
+                    <h3>TfL</h3>
+                    <p>London transport live status and data.</p>
+                </div>
+                <div class="ai-card" data-api="spacex-rockets" data-type="transport" data-free="true">
+                    <h3>SpaceX Rockets</h3>
+                    <p>Detailed rocket specifications and history.</p>
+                </div>
+                <div class="ai-card" data-api="iss-pass" data-type="transport" data-free="true">
+                    <h3>ISS Pass Times</h3>
+                    <p>Predict when ISS will pass over a location.</p>
+                </div>
+                <!-- Data & Stats -->
+                <div class="ai-card" data-api="world-bank" data-type="data" data-free="true">
+                    <h3>World Bank</h3>
+                    <p>Global development and economic indicators.</p>
+                </div>
+                <div class="ai-card" data-api="un-data" data-type="data" data-free="true">
+                    <h3>UN Data</h3>
+                    <p>United Nations global statistics.</p>
+                </div>
+                <div class="ai-card" data-api="datagov" data-type="data" data-free="true">
+                    <h3>Data.gov</h3>
+                    <p>Open data from the US government.</p>
+                </div>
+                <div class="ai-card" data-api="eurostat" data-type="data" data-free="true">
+                    <h3>Eurostat</h3>
+                    <p>European statistics database.</p>
+                </div>
+                <div class="ai-card" data-api="random-web" data-type="data" data-free="true">
+                    <h3>Random Data</h3>
+                    <p>Generate random user, beer, or business data.</p>
+                </div>
+                <div class="ai-card" data-api="public-apis" data-type="data" data-free="true">
+                    <h3>Public API List</h3>
+                    <p>Directory of free public APIs.</p>
+                </div>
+                <div class="ai-card" data-api="osm" data-type="data" data-free="true">
+                    <h3>OpenStreetMap</h3>
+                    <p>Global geographic and map data.</p>
+                </div>
+                <!-- Travel & Location -->
+                <div class="ai-card" data-api="amadeus" data-type="travel" data-free="false">
+                    <h3>Amadeus</h3>
+                    <p>Flight search and hotel booking data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="skyscanner" data-type="travel" data-free="false">
+                    <h3>Skyscanner</h3>
+                    <p>Flight prices and travel deals. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="booking" data-type="travel" data-free="false">
+                    <h3>Booking.com</h3>
+                    <p>Global accommodation and property data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="tripadvisor" data-type="travel" data-free="false">
+                    <h3>TripAdvisor</h3>
+                    <p>Location reviews and travel content. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="kiwi" data-type="travel" data-free="false">
+                    <h3>Kiwi.com</h3>
+                    <p>Virtual interlining and flight search. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="mapbox" data-type="travel" data-free="false">
+                    <h3>Mapbox</h3>
+                    <p>Custom maps and navigation tools. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="tomtom" data-type="travel" data-free="false">
+                    <h3>TomTom</h3>
+                    <p>Real-time traffic and routing data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="here" data-type="travel" data-free="false">
+                    <h3>Here API</h3>
+                    <p>Location services and geocoding. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="foursquare" data-type="travel" data-free="false">
+                    <h3>Foursquare</h3>
+                    <p>Venue search and proximity database. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="geoapify" data-type="travel" data-free="false">
+                    <h3>Geoapify</h3>
+                    <p>Custom map tiles and location search. (Key Required).</p>
+                </div>
+                <!-- Health & Fitness -->
+                <div class="ai-card" data-api="strava" data-type="health" data-free="false">
+                    <h3>Strava</h3>
+                    <p>Athlete activity and performance data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="fitbit" data-type="health" data-free="false">
+                    <h3>Fitbit</h3>
+                    <p>Personal health and activity tracking. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="nutritionix" data-type="health" data-free="false">
+                    <h3>Nutritionix</h3>
+                    <p>Nutrition and calorie database. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="fda" data-type="health" data-free="true">
+                    <h3>FDA API</h3>
+                    <p>Food and drug safety data.</p>
+                </div>
+                <div class="ai-card" data-api="who" data-type="health" data-free="true">
+                    <h3>WHO API</h3>
+                    <p>Global health statistics and reports.</p>
+                </div>
+                <!-- Sports -->
+                <div class="ai-card" data-api="sportsdata" data-type="sports" data-free="false">
+                    <h3>SportsDataIO</h3>
+                    <p>Real-time odds and sports updates. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="football" data-type="sports" data-free="false">
+                    <h3>API-FOOTBALL</h3>
+                    <p>Global football leagues and scores. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="nba" data-type="sports" data-free="false">
+                    <h3>NBA API</h3>
+                    <p>Basketball scores and player stats. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="nhl" data-type="sports" data-free="true">
+                    <h3>NHL API</h3>
+                    <p>Hockey game data and standings.</p>
+                </div>
+                <div class="ai-card" data-api="espn" data-type="sports" data-free="true">
+                    <h3>ESPN API</h3>
+                    <p>Sports news and live feed aggregation.</p>
+                </div>
+                <!-- Security & System -->
+                <div class="ai-card" data-api="virustotal" data-type="security" data-free="false">
+                    <h3>VirusTotal</h3>
+                    <p>Analyze suspicious files and URLs. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="abuseipdb" data-type="security" data-free="false">
+                    <h3>AbuseIPDB</h3>
+                    <p>IP reputation and threat database. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="shodan" data-type="security" data-free="false">
+                    <h3>Shodan</h3>
+                    <p>Search for internet-connected devices. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="pwned" data-type="security" data-free="false">
+                    <h3>Have I Been Pwned</h3>
+                    <p>Check for account data breaches. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="ipquality" data-type="security" data-free="false">
+                    <h3>IPQualityScore</h3>
+                    <p>Fraud detection and IP intelligence. (Key Required).</p>
+                </div>
+                <!-- Knowledge -->
+                <div class="ai-card" data-api="quotes" data-type="knowledge" data-free="true">
+                    <h3>Zen Quotes</h3>
+                    <p>Inspirational and zen quotes.</p>
+                </div>
+                <div class="ai-card" data-api="countries" data-type="knowledge" data-free="true">
+                    <h3>REST Countries</h3>
+                    <p>Data about flags, pop, currencies.</p>
+                </div>
+                <div class="ai-card" data-api="nasa" data-type="knowledge" data-free="false">
+                    <h3>NASA APOD</h3>
+                    <p>Astronomy Picture of the Day. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="nasa-weather" data-type="knowledge" data-free="false">
+                    <h3>NASA Mars Weather</h3>
+                    <p>Latest weather reports from Mars. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="iss-location" data-type="knowledge" data-free="true">
+                    <h3>Open Notify (ISS)</h3>
+                    <p>Live location of the ISS.</p>
+                </div>
+                <div class="ai-card" data-api="open-library" data-type="knowledge" data-free="true">
+                    <h3>Open Library</h3>
+                    <p>Comprehensive book database search.</p>
+                </div>
+                <div class="ai-card" data-api="github" data-type="knowledge" data-free="true">
+                    <h3>GitHub API</h3>
+                    <p>Public repository and user data.</p>
+                </div>
+                <div class="ai-card" data-api="arxiv" data-type="knowledge" data-free="true">
+                    <h3>arXiv Research</h3>
+                    <p>Scientific pre-print search.</p>
+                </div>
+                <div class="ai-card" data-api="spacex" data-type="knowledge" data-free="true">
+                    <h3>SpaceX</h3>
+                    <p>Rocket launches and dragon data.</p>
+                </div>
+                <div class="ai-card" data-api="go-apod" data-type="knowledge" data-free="true">
+                    <h3>APOD (Alt)</h3>
+                    <p>NASA's Astronomy Picture of the Day (No Key).</p>
+                </div>
+                <div class="ai-card" data-api="met-art" data-type="knowledge" data-free="true">
+                    <h3>Met Museum</h3>
+                    <p>Explore the Met's vast art collection.</p>
+                </div>
+                <div class="ai-card" data-api="earthquake" data-type="knowledge" data-free="true">
+                    <h3>USGS Earthquakes</h3>
+                    <p>Real-time seismic activity data.</p>
+                </div>
+                <div class="ai-card" data-api="numbers" data-type="knowledge" data-free="true">
+                    <h3>Numbers API</h3>
+                    <p>Mathematical and historical number facts.</p>
+                </div>
+                <div class="ai-card" data-api="cat-fact" data-type="knowledge" data-free="true">
+                    <h3>Cat Facts</h3>
+                    <p>Interesting facts about cats.</p>
+                </div>
+                <div class="ai-card" data-api="dog-fact" data-type="knowledge" data-free="true">
+                    <h3>Dog Facts</h3>
+                    <p>Random dog facts.</p>
+                </div>
+                <div class="ai-card" data-api="pubmed" data-type="knowledge" data-free="false">
+                    <h3>PubMed</h3>
+                    <p>Medical and life sciences research. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="noaa" data-type="knowledge" data-free="false">
+                    <h3>NOAA Weather</h3>
+                    <p>Official US oceanic and atmospheric data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="airvisual" data-type="knowledge" data-free="false">
+                    <h3>AirVisual</h3>
+                    <p>Global air quality and pollution data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="openaq" data-type="knowledge" data-free="true">
+                    <h3>OpenAQ</h3>
+                    <p>Worldwide air quality measurements.</p>
+                </div>
+                <div class="ai-card" data-api="exoplanet" data-type="knowledge" data-free="true">
+                    <h3>NASA Exoplanets</h3>
+                    <p>Database of planets beyond our solar system.</p>
+                </div>
+                <div class="ai-card" data-api="disease-sh" data-type="knowledge" data-free="true">
+                    <h3>Open Disease</h3>
+                    <p>Global COVID-19 and disease statistics.</p>
+                </div>
+                <div class="ai-card" data-api="acnh" data-type="knowledge" data-free="true">
+                    <h3>Animal Crossing</h3>
+                    <p>Fish and critter data from New Horizons.</p>
+                </div>
+                <div class="ai-card" data-api="ocean-drivers" data-type="knowledge" data-free="true">
+                    <h3>Ocean Data</h3>
+                    <p>Oceanographic and weather forecasts.</p>
+                </div>
+                <div class="ai-card" data-api="open-food" data-type="knowledge" data-free="false">
+                    <h3>Open Food Facts</h3>
+                    <p>Global product database (ingredients, nutrition). (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="brewery" data-type="knowledge" data-free="false">
+                    <h3>BreweryDB</h3>
+                    <p>Comprehensive beer and brewery database. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="coffee" data-type="knowledge" data-free="false">
+                    <h3>Coffee API</h3>
+                    <p>Coffee recipes and flavor profiles. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="google-books" data-type="knowledge" data-free="false">
+                    <h3>Google Books</h3>
+                    <p>World's largest book indexing service. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="nytimes-books" data-type="knowledge" data-free="false">
+                    <h3>NY Times Books</h3>
+                    <p>Bestseller lists and literary reviews. (Key Required).</p>
+                </div>
+                <!-- Finance -->
+                <div class="ai-card" data-api="coindesk" data-type="finance" data-free="true">
+                    <h3>CoinDesk</h3>
+                    <p>Real-time Bitcoin Price Index (BPI).</p>
+                </div>
+                <div class="ai-card" data-api="coingecko" data-type="finance" data-free="true">
+                    <h3>CoinGecko</h3>
+                    <p>Real-time crypto market data.</p>
+                </div>
+                <div class="ai-card" data-api="binance" data-type="finance" data-free="true">
+                    <h3>Binance</h3>
+                    <p>Real-time crypto exchange data.</p>
+                </div>
+                <div class="ai-card" data-api="yahoofinance" data-type="finance" data-free="false">
+                    <h3>Yahoo Finance</h3>
+                    <p>Real-time stock quotes and news. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="finnhub" data-type="finance" data-free="false">
+                    <h3>Finnhub</h3>
+                    <p>Financial market and stock data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="twelvedata" data-type="finance" data-free="false">
+                    <h3>Twelve Data</h3>
+                    <p>Stock market and forex benchmarks. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="marketstack" data-type="finance" data-free="false">
+                    <h3>MarketStack</h3>
+                    <p>Historical and intraday stock data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="iexcloud" data-type="finance" data-free="false">
+                    <h3>IEX Cloud</h3>
+                    <p>Professional financial data platform. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="coinmarketcap" data-type="finance" data-free="false">
+                    <h3>CoinMarketCap</h3>
+                    <p>Crypto market data and rankings. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="cryptocompare" data-type="finance" data-free="false">
+                    <h3>CryptoCompare</h3>
+                    <p>Comprehensive crypto assets metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="coincap" data-type="finance" data-free="true">
+                    <h3>CoinCap</h3>
+                    <p>Real-time pricing for crypto markets.</p>
+                </div>
+                <div class="ai-card" data-api="nomics" data-type="finance" data-free="false">
+                    <h3>Nomics</h3>
+                    <p>Global trade data for digital assets. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="messari" data-type="finance" data-free="false">
+                    <h3>Messari</h3>
+                    <p>Crypto insights and data analytics. (Key Required).</p>
+                </div>
+                <!-- More Fun & Knowledge -->
+                <div class="ai-card" data-api="jikan" data-type="fun" data-free="true">
+                    <h3>Jikan Anime</h3>
+                    <p>Random anime/manga details.</p>
+                </div>
+                <div class="ai-card" data-api="animechan" data-type="fun" data-free="true">
+                    <h3>AnimeChan</h3>
+                    <p>Inspirational anime quotes.</p>
+                </div>
+                <div class="ai-card" data-api="dictionary" data-type="knowledge" data-free="true">
+                    <h3>Dictionary</h3>
+                    <p>Definitions, synonyms & more.</p>
+                </div>
+                <div class="ai-card" data-api="wikipedia" data-type="knowledge" data-free="true">
+                    <h3>Wikipedia</h3>
+                    <p>Access the world's largest encyclopedia.</p>
+                </div>
+                <div class="ai-card" data-api="universities" data-type="knowledge" data-free="true">
+                    <h3>Universities</h3>
+                    <p>Global university search database.</p>
+                </div>
+                <div class="ai-card" data-api="zippopotam" data-type="utility" data-free="true">
+                    <h3>Zippopotam</h3>
+                    <p>ZIP code lookup & geolocation.</p>
+                </div>
+                <!-- Technical (Dev Tools) -->
+                <div class="ai-card" data-api="json-holder" data-type="technical" data-free="true">
+                    <h3>JSONPlaceholder</h3>
+                    <p>Free fake API for testing and prototyping.</p>
+                </div>
+                <div class="ai-card" data-api="postman-echo" data-type="technical" data-free="true">
+                    <h3>Postman Echo</h3>
+                    <p>Test your REST clients and make sample calls.</p>
+                </div>
+                <div class="ai-card" data-api="httpbin" data-type="technical" data-free="true">
+                    <h3>HTTPBin</h3>
+                    <p>HTTP request & response service for testing.</p>
+                </div>
+                <div class="ai-card" data-api="reqres" data-type="technical" data-free="true">
+                    <h3>ReqRes</h3>
+                    <p>A hosted REST-API ready to respond to requests.</p>
+                </div>
+                <div class="ai-card" data-api="random-user" data-type="technical" data-free="true">
+                    <h3>Random User</h3>
+                    <p>Generate detailed profile data.</p>
+                </div>
+                <div class="ai-card" data-api="qr-gen" data-type="tech" data-free="true">
+                    <h3>QR Code Gen</h3>
+                    <p>Generate QR codes from text.</p>
+                </div>
+                <div class="ai-card" data-api="judge0" data-type="tech" data-free="false">
+                    <h3>Judge0</h3>
+                    <p>Cloud-based code execution API. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="faker" data-type="tech" data-free="true">
+                    <h3>FakerAPI</h3>
+                    <p>Generate precise mock data.</p>
+                </div>
+                <div class="ai-card" data-api="agify" data-type="tech" data-free="true">
+                    <h3>Agify.io</h3>
+                    <p>Predict age based on a name.</p>
+                </div>
+                <div class="ai-card" data-api="genderize" data-type="tech" data-free="true">
+                    <h3>Genderize.io</h3>
+                    <p>Predict gender based on a name.</p>
+                </div>
+                <div class="ai-card" data-api="nationalize" data-type="tech" data-free="true">
+                    <h3>Nationalize.io</h3>
+                    <p>Predict nationality based on a name.</p>
+                </div>
+                <div class="ai-card" data-api="shopify" data-type="tech" data-free="false">
+                    <h3>Shopify</h3>
+                    <p>E-commerce platform data tools. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="woocommerce" data-type="tech" data-free="false">
+                    <h3>WooCommerce</h3>
+                    <p>WordPress-based shop integration. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="amazon-pa" data-type="tech" data-free="false">
+                    <h3>Amazon PA API</h3>
+                    <p>Amazon product advertising metadata. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="etsy" data-type="tech" data-free="false">
+                    <h3>Etsy API</h3>
+                    <p>Handmade and vintage marketplace data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="ebay" data-type="tech" data-free="false">
+                    <h3>eBay API</h3>
+                    <p>Online auction and listing data. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="deepl" data-type="tech" data-free="false">
+                    <h3>DeepL</h3>
+                    <p>High-precision machine translation. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="azure-translate" data-type="tech" data-free="false">
+                    <h3>Azure Translator</h3>
+                    <p>Microsoft's cognitive translation services. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="watson" data-type="tech" data-free="false">
+                    <h3>IBM Watson</h3>
+                    <p>Legacy enterprise language translator. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="lingvanex" data-type="tech" data-free="false">
+                    <h3>Lingvanex</h3>
+                    <p>B2B machine translation solutions. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="mymemory" data-type="tech" data-free="true">
+                    <h3>MyMemory</h3>
+                    <p>The world's largest translation memory.</p>
+                </div>
+                <div class="ai-card" data-api="pdfco" data-type="tech" data-free="false">
+                    <h3>PDF.co</h3>
+                    <p>Extract data from PDF and images. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="ilovepdf" data-type="tech" data-free="false">
+                    <h3>ILovePDF</h3>
+                    <p>Comprehensive PDF management tools. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="docparser" data-type="tech" data-free="false">
+                    <h3>Docparser</h3>
+                    <p>Document data extraction and automation. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="comet" data-type="tech" data-free="false">
+                    <h3>Comet API</h3>
+                    <p>Machine learning platform for experimentation. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="pdfshift" data-type="tech" data-free="false">
+                    <h3>PDFShift</h3>
+                    <p>HTML to PDF conversion API. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="adafruit" data-type="tech" data-free="false">
+                    <h3>Adafruit IO</h3>
+                    <p>The easiest way to get your IoT projects online. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="particle" data-type="tech" data-free="false">
+                    <h3>Particle Cloud</h3>
+                    <p>IoT edge-to-cloud device management. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="thingspeak" data-type="tech" data-free="false">
+                    <h3>ThingSpeak</h3>
+                    <p>IoT analytics platform service. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="blynk" data-type="tech" data-free="false">
+                    <h3>Blynk</h3>
+                    <p>IoT platform for mobile apps control. (Key Required).</p>
+                </div>
+                <div class="ai-card" data-api="losant" data-type="tech" data-free="false">
+                    <h3>Losant</h3>
+                    <p>Enterprise IoT solution platform. (Key Required).</p>
+                </div>
+                <!-- More Fun & Science -->
+                <div class="ai-card" data-api="memes" data-type="fun" data-free="true">
+                    <h3>Meme Gallery</h3>
+                    <p>Popular meme templates API.</p>
+                </div>
+                <div class="ai-card" data-api="ip-geo" data-type="utility" data-free="true">
+                    <h3>IP Geo Info</h3>
+                    <p>Detailed geolocation for your IP.</p>
+                </div>
+                <div class="ai-card" data-api="mars" data-type="knowledge" data-free="false">
+                    <h3>NASA Mars Photos</h3>
+                    <p>Latest photos from Mars rovers. (Key Required).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div id="history" class="tab-content">
+            <div class="section-title">Recent Requests</div>
+            <div id="history-list">
+                <p style="text-align: center; color: var(--text-secondary); margin-top: 2rem;">No history yet.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Settings -->
+        <div id="settings" class="tab-content">
+            <div class="section-title">API Keys</div>
+            <div id="settings-grid">
+                <div class="settings-group">
+                    <label>Hugging Face API Token</label>
+                    <input type="password" id="hf-token" placeholder="hf_...">
+                </div>
+                <div class="settings-group">
+                    <label>Google Gemini Key</label>
+                    <input type="password" id="gemini-key" placeholder="AIza...">
+                </div>
+                <div class="settings-group">
+                    <label>OpenAI API Key</label>
+                    <input type="password" id="openai-key" placeholder="sk-...">
+                </div>
+                <div class="settings-group">
+                    <label>Groq API Key</label>
+                    <input type="password" id="groq-key" placeholder="gsk_...">
+                </div>
+                <div class="settings-group">
+                    <label>DeepSeek API Key</label>
+                    <input type="password" id="deepseek-key" placeholder="sk-...">
+                </div>
+                <div class="settings-group">
+                    <label>Anthropic Key</label>
+                    <input type="password" id="anthropic-key" placeholder="sk-ant-...">
+                </div>
+                <div class="settings-group">
+                    <label>OpenRouter Key</label>
+                    <input type="password" id="openrouter-key" placeholder="sk-or-...">
+                </div>
+                <div class="settings-group">
+                    <label>Together AI Key</label>
+                    <input type="password" id="together-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Cohere API Key</label>
+                    <input type="password" id="cohere-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>ElevenLabs Key</label>
+                    <input type="password" id="elevenlabs-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Stability AI Key</label>
+                    <input type="password" id="stability-key" placeholder="sk-...">
+                </div>
+                <div class="settings-group">
+                    <label>OMDb API Key</label>
+                    <input type="password" id="omdb-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>TMDb API Key</label>
+                    <input type="password" id="tmdb-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Genius Access Token</label>
+                    <input type="password" id="genius-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Spotify Client ID</label>
+                    <input type="password" id="spotify-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>NewsAPI Key</label>
+                    <input type="password" id="newsapi-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Pexels API Key</label>
+                    <input type="password" id="pexels-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Unsplash Access Key</label>
+                    <input type="password" id="unsplash-key" placeholder="...">
+                </div>
+                <div class="settings-group">
+                    <label>Default LLM Endpoint</label>
+                    <input type="text" id="default-endpoint" placeholder="http://localhost:11434/api/generate">
+                </div>
+            </div>
+            <button id="save-settings" class="send-btn" style="width: 100%;">Save Settings</button>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+
+</html>
